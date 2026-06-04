@@ -1,7 +1,22 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
+import { useState } from "react";
 
 export default function Home() {
+  const [isSubscribed, setIsSubscribed] = useState(false);
+
+  const handleSubscribe = (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsSubscribed(true);
+    setTimeout(() => setIsSubscribed(false), 4000);
+  };
+
+  const scrollToSection = (id: string) => {
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+  };
+
   const posts = [
     {
       id: 1,
@@ -44,12 +59,14 @@ export default function Home() {
             <span className="text-xl font-bold tracking-tight">NexusBlog</span>
           </div>
           <nav className="hidden md:flex items-center gap-8 text-sm font-medium text-slate-300">
-            <Link href="#" className="hover:text-white transition-colors">Beranda</Link>
-            <Link href="#" className="hover:text-white transition-colors">Artikel</Link>
-            <Link href="#" className="hover:text-white transition-colors">Kategori</Link>
-            <Link href="#" className="hover:text-white transition-colors">Tentang</Link>
+            <button onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} className="hover:text-white transition-colors cursor-pointer">Beranda</button>
+            <button onClick={() => scrollToSection('artikel')} className="hover:text-white transition-colors cursor-pointer">Artikel</button>
+            <button onClick={() => scrollToSection('newsletter')} className="hover:text-white transition-colors cursor-pointer">Tentang</button>
           </nav>
-          <button className="px-5 py-2.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/10 transition-all text-sm font-semibold backdrop-blur-sm">
+          <button 
+            onClick={() => scrollToSection('newsletter')}
+            className="px-5 py-2.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/10 transition-all text-sm font-semibold backdrop-blur-sm cursor-pointer"
+          >
             Langganan
           </button>
         </div>
@@ -79,10 +96,16 @@ export default function Home() {
             Temukan artikel mendalam tentang teknologi, desain, dan gaya hidup modern. Bergabung dengan ribuan pembaca lainnya.
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-            <button className="w-full sm:w-auto px-8 py-4 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-semibold transition-all shadow-lg shadow-blue-500/25 hover:shadow-blue-500/40 hover:-translate-y-0.5">
+            <button 
+              onClick={() => scrollToSection('artikel')}
+              className="w-full sm:w-auto px-8 py-4 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-semibold transition-all shadow-lg shadow-blue-500/25 hover:shadow-blue-500/40 hover:-translate-y-0.5 cursor-pointer"
+            >
               Mulai Membaca
             </button>
-            <button className="w-full sm:w-auto px-8 py-4 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-white font-semibold transition-all backdrop-blur-sm">
+            <button 
+              onClick={() => scrollToSection('artikel')}
+              className="w-full sm:w-auto px-8 py-4 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-white font-semibold transition-all backdrop-blur-sm cursor-pointer"
+            >
               Jelajahi Kategori
             </button>
           </div>
@@ -90,7 +113,7 @@ export default function Home() {
       </section>
 
       {/* Featured Posts */}
-      <section className="py-24 px-6 relative border-t border-white/5">
+      <section id="artikel" className="py-24 px-6 relative border-t border-white/5 scroll-mt-20">
         <div className="max-w-7xl mx-auto">
           <div className="flex items-end justify-between mb-12">
             <div>
@@ -148,14 +171,14 @@ export default function Home() {
       </section>
 
       {/* Newsletter */}
-      <section className="py-24 px-6">
+      <section id="newsletter" className="py-24 px-6 scroll-mt-20">
         <div className="max-w-4xl mx-auto rounded-3xl bg-gradient-to-br from-blue-900/40 to-emerald-900/20 border border-white/10 p-10 md:p-16 text-center relative overflow-hidden">
           <div className="relative z-10">
             <h2 className="text-3xl md:text-4xl font-bold mb-4">Dapatkan Update Terbaru</h2>
             <p className="text-slate-400 max-w-xl mx-auto mb-10 text-lg">
               Bergabung dengan 10,000+ pembaca lainnya. Kami mengirimkan artikel terbaik langsung ke inbox Anda setiap minggu.
             </p>
-            <form className="flex flex-col sm:flex-row gap-3 max-w-md mx-auto">
+            <form onSubmit={handleSubscribe} className="flex flex-col sm:flex-row gap-3 max-w-md mx-auto">
               <input 
                 type="email" 
                 placeholder="Alamat email Anda" 
@@ -192,6 +215,23 @@ export default function Home() {
           </div>
         </div>
       </footer>
+
+      {/* Toast Notification */}
+      <div 
+        className={`fixed bottom-8 right-8 bg-emerald-500 text-white px-6 py-4 rounded-2xl shadow-2xl shadow-emerald-500/20 border border-emerald-400/30 flex items-center gap-3 transition-all duration-500 z-50 ${
+          isSubscribed ? 'translate-y-0 opacity-100' : 'translate-y-20 opacity-0 pointer-events-none'
+        }`}
+      >
+        <div className="w-8 h-8 bg-white/20 rounded-full flex items-center justify-center">
+          <svg className="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+          </svg>
+        </div>
+        <div>
+          <p className="font-bold">Berhasil Berlangganan!</p>
+          <p className="text-sm text-emerald-100">Terima kasih telah bergabung.</p>
+        </div>
+      </div>
     </main>
   );
 }
